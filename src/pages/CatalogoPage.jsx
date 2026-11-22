@@ -3,12 +3,14 @@ import EstadoError from '../components/EstadoError.jsx'
 import Paginacion from '../components/Paginacion.jsx'
 import RecursoCard from '../components/RecursoCard.jsx'
 import Spinner from '../components/Spinner.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import { getRecursos } from '../services/recursosApi.js'
 
 const POR_PAGINA = 8
 
 /** Tablero principal: consume GET /admin/recursos y lo muestra como cuadrícula de tarjetas. */
 export default function CatalogoPage() {
+  const { bienvenida, descartarBienvenida } = useAuth()
   const [recursos, setRecursos] = useState([])
   const [meta, setMeta] = useState(null)
   const [cargando, setCargando] = useState(true)
@@ -40,6 +42,13 @@ export default function CatalogoPage() {
     return () => controlador.abort()
   }, [pagina, estado, consulta, intento])
 
+  // El mensaje de bienvenida se oculta solo a los 8 segundos.
+  useEffect(() => {
+    if (!bienvenida) return undefined
+    const temporizador = setTimeout(descartarBienvenida, 8000)
+    return () => clearTimeout(temporizador)
+  }, [bienvenida, descartarBienvenida])
+
   const recargar = useCallback(() => setIntento((n) => n + 1), [])
 
   const aplicarBusqueda = (e) => {
@@ -50,6 +59,14 @@ export default function CatalogoPage() {
 
   return (
     <section>
+      {bienvenida && (
+        <div className="aviso exito" role="status">
+          ¡Bienvenido, {bienvenida}! Sesión iniciada correctamente.
+          <button type="button" className="aviso-cerrar" onClick={descartarBienvenida} aria-label="Cerrar mensaje">
+            ✕
+          </button>
+        </div>
+      )}
       <div className="encabezado">
         <div>
           <h1>Tablero de recursos</h1>

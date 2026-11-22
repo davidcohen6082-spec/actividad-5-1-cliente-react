@@ -3,12 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Actividad 5.1 · Cliente frontend (React + Vite + Axios) del módulo administrativo de la API de Laravel · Bancos de Ropa",
+  "description": "Actividad 5.2 · Cliente frontend (React + Vite + Axios) con autenticación Sanctum, interceptores y guardias de ruta · Bancos de Ropa",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/utils/imagen.test.js"
+    "test": "node --test src/utils/imagen.test.js src/services/sesion.test.js src/services/interceptores.test.js src/services/errores.test.js"
   },
   "dependencies": {
     "axios": "^1.7.9",

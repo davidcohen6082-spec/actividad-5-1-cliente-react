@@ -1,49 +1,14 @@
-import axios from 'axios'
+import { normalizarError } from './errores.js'
+import { API_URL, http } from './http.js'
 import { mapRecurso as mapear } from './mapeo.js'
 
 /**
- * Capa de API del cliente (Actividad 5.1).
- * Toda la comunicación con Laravel pasa por este archivo: componentes y páginas nunca llaman
- * a Axios directamente, solo a getRecursos() y getRecursoById().
+ * Capa de API de recursos (Actividad 5.1, ahora autenticada en la 5.2).
+ * Componentes y páginas nunca llaman a Axios directamente, solo a getRecursos() y getRecursoById().
+ * El token Bearer lo agrega automáticamente el interceptor (ver interceptores.js).
  */
-
-export const API_URL = (import.meta.env?.VITE_API_URL ?? 'http://localhost:8000/api/v1/admin').replace(/\/+$/, '')
-
-// Instancia de Axios (cliente HTTP) con la URL base y un tiempo máximo de espera.
-export const http = axios.create({
-  baseURL: API_URL,
-  timeout: 10000,
-  headers: { Accept: 'application/json' },
-})
-
-/** Error normalizado: la interfaz solo necesita saber qué tipo de fallo ocurrió. */
-export class ApiError extends Error {
-  constructor(tipo, mensaje, estado = null) {
-    super(mensaje)
-    this.name = 'ApiError'
-    this.tipo = tipo // 'red' | 'timeout' | 'no-encontrado' | 'servidor' | 'http'
-    this.estado = estado
-  }
-}
-
-export function normalizarError(error) {
-  if (error instanceof ApiError) return error
-  if (axios.isCancel?.(error) || error?.code === 'ERR_CANCELED') return new ApiError('cancelado', 'Petición cancelada.')
-
-  if (error?.response) {
-    const { status, data } = error.response
-    const detalle = data?.message
-    if (status === 404) return new ApiError('no-encontrado', detalle || 'El recurso solicitado no existe.', 404)
-    if (status >= 500) return new ApiError('servidor', 'El servidor tuvo un problema al procesar la solicitud (error 500).', status)
-    return new ApiError('http', detalle || `La API respondió con el código ${status}.`, status)
-  }
-
-  if (error?.code === 'ECONNABORTED') {
-    return new ApiError('timeout', 'La API tardó demasiado en responder. Intenta de nuevo.')
-  }
-
-  return new ApiError('red', 'No se pudo conectar con la API. Verifica que Laravel esté encendido (php artisan serve).')
-}
+export { API_URL, http }
+export { ApiError, normalizarError } from './errores.js'
 
 /** Transforma el JSON de Laravel en el modelo que usa la interfaz (ver mapeo.js). */
 export const mapRecurso = (raw) => mapear(raw, API_URL)
